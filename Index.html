@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseGram — Chat, Feed & SafGuard</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #111b2e;
+      --panel-2: #162238;
+      --card: #1a2842;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f6fc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Arabic", "Noto Sans Devanagari", "Noto Sans SC", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top left, #172554, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: rgba(11, 18, 32, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-weight: 900;
+    }
+
+    .safguard-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select, button, input, textarea {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    button {
+      cursor: pointer;
+      transition: 0.16s ease;
+      font-weight: 600;
+    }
+
+    button:hover {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #2563eb);
+      border: none;
+      color: #fff;
+    }
+
+    .btn-purple {
+      background: linear-gradient(135deg, var(--accent-2), #ec4899);
+      border: none;
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 18px 0;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      padding: 10px 14px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 18px 40px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    /* Stories Bar */
+    .stories-row {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 16px;
+    }
+
+    .story-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-width: 74px;
+      cursor: pointer;
+    }
+
+    .story-ring {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      padding: 2.5px;
+      background: linear-gradient(45deg, #f59e0b, #ec4899, #38bdf8);
+      display: grid;
+      place-items: center;
+    }
+
+    .story-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--card);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 1rem;
+      border: 2px solid var(--panel);
+    }
+
+    .story-name {
+      font-size: 0.76rem;
+      color: var(--text);
+      text-align: center;
+      max-width: 78px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Messenger Grid */
+    .messenger-grid {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 16px;
+      min-height: 540px;
+    }
+
+    @media (max-width: 860px) {
+      .messenger-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sidebar, .chat-box, .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .sidebar-top {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .folder-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .pill.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .chat-list {
+      max-height: 440px;
+      overflow-y: auto;
+    }
+        .chat-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .chat-row:hover, .chat-row.active {
+      background: var(--panel-2);
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #9333ea);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .chat-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chat-title-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .chat-preview {
+      font-size: 0.82rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--panel-2);
+    }
+
+    .messages-area {
+      flex: 1;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 370px;
+      overflow-y: auto;
+    }
+
+    .msg {
+      max-width: 78%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+    }
+
+    .msg.in {
+      align-self: flex-start;
+      background: var(--card);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg.out {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-time {
+      display: block;
+      font-size: 0.7rem;
+      opacity: 0.72;
+      margin-top: 4px;
+      text-align: right;
+    }
+
+    .composer {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--panel-2);
+    }
+
+    .composer input {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    /* Feed Grid */
+    .feed-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .post-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .post-top {
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .post-media {
+      height: 210px;
+      display: grid;
+      place-items: center;
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #fff;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .post-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .post-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: auto;
+    }
+
+    /* Alert Banner */
+    .alert-box {
+      margin-bottom: 14px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      background: rgba(239, 68, 68, 0.16);
+      color: #fecaca;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .alert-box.show {
+      display: flex;
+    }
+
+    /* Admin & Profile Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .stat-lbl {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    pre {
+      background: #060a14;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.8rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      color: #cbd5e1;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.76);
+      display: none;
+      place-items: center;
+      z-index: 60;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">P</div>
+      <span>PulseGram</span>
+      <span class="safguard-pill" id="safguardBadge">🛡️ SafGuard AI: ACTIVE</span>
+    </div>
+
+    <div class="top-actions">
+      <select id="langSelect" aria-label="Language Selector">
+        <option value="en">🇬🇧 English</option>
+        <option value="uz" selected>🇺🇿 Ōzbek (Yañi Lotin)</option>
+        <option value="uz_cyrl">🇺🇿 Ўзбек (Кирилл)</option>
+        <option value="ru">🇷🇺 Русский</option>
+        <option value="ar">🇸🇦 العربية</option>
+        <option value="de">🇩🇪 Deutsch</option>
+        <option value="zh">🇨🇳 中文</option>
+        <option value="hi">🇮🇳 हिन्दी</option>
+      </select>
+      <button class="btn-purple" id="openCreateBtn">+ Post / Storis</button>
+    </div>
+  </header>
+
+  <!-- Navigation -->
+  <nav class="nav-tabs">
+    <button class="tab-btn active" data-tab="chats" id="tabChats">💬 Chats & Channels</button>
+    <button class="tab-btn" data-tab="feed" id="tabFeed">🖼️ Visual Feed</button>
+    <button class="tab-btn" data-tab="profile" id="tabProfile">👤 Profile & Clean Score</button>
+    <button class="tab-btn" data-tab="admin" id="tabAdmin">🎛️ Master Admin</button>
+  </nav>
+
+  <main class="container">
+    <!-- SafGuard Warning Banner -->
+    <div class="alert-box" id="safguardAlert">
+      <span id="safguardAlertText"></span>
+      <button class="btn-danger" id="closeAlertBtn">✕</button>
+    </div>
+
+    <!-- VIEW 1: CHATS & STORIES -->
+    <section class="view active" id="view-chats">
+      <div class="stories-row" id="storiesRow"></div>
+
+      <div class="messenger-grid">
+        <aside class="sidebar">
+          <div class="sidebar-top">
+            <input type="text" id="searchChatsInput" placeholder="Search..." />
+            <div class="folder-pills" id="folderPills"></div>
+          </div>
+          <div class="chat-list" id="chatList"></div>
+        </aside>
+
+        <div class="chat-box">
+          <div class="chat-header">
+            <div>
+              <strong id="activeChatTitle">PulseGram Official</strong>
+              <div style="font-size:0.78rem;color:var(--muted)" id="activeChatSub">Fast chat + Visual feed</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-danger" id="testProfanityBtn">⚠️ Test Filter</button>
+              <button id="sendVoiceBtn">🎤 Voice</button>
+              <button id="sendCircleBtn">⭕ Video</button>
+            </div>
+          </div>
+
+          <div class="messages-area" id="messagesArea"></div>
+
+          <form class="composer" id="messageForm">
+            <input type="text" id="messageInput" placeholder="Write a clean message..." autocomplete="off" />
+            <button type="submit" class="btn-primary" id="sendBtn">Send</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: VISUAL FEED -->
+    <section class="view" id="view-feed">
+      <div class="feed-grid" id="feedGrid"></div>
+    </section>
+
+    <!-- VIEW 3: PROFILE -->
+    <section class="view" id="view-profile">
+      <div class="grid-2">
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="avatar" style="width:56px;height:56px;font-size:1.3rem;">PG</div>
+            <div>
+              <h3 id="profileName">Founder / First User</h3>
+              <p style="font-size:0.84rem;color:var(--muted)" id="profileBio">Clean communication & visual community</p>
+            </div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-box">
+              <div class="stat-num" id="cleanScoreVal">100%</div>
+              <div class="stat-lbl" id="cleanScoreLbl">Clean Score</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="strikesVal">0</div>
+              <div class="stat-lbl" id="strikesLbl">Strikes</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="blockedCountVal">0</div>
+              <div class="stat-lbl" id="blockedLbl">Blocked</div>
+            </div>
+          </div>
+          <label style="font-size:0.84rem;color:var(--muted)" id="langLabelProfile">Language & Script</label>
+          <select id="langSelectProfile"></select>
+        </div>
+
+        <div class="card">
+          <h3 id="rulesTitle">Strict Content Rules</h3>
+          <p style="font-size:0.88rem;color:var(--muted)" id="rulesDesc">
+            Profanity, insults, and explicit/nude images are strictly prohibited across all chats, stories, and feed posts.
+          </p>
+          <pre id="securityLogView">SafGuard AI initialized. Zero violations recorded yet.</pre>
+        </div>
+      </div>
+    </section>
+        <!-- VIEW 4: MASTER ADMIN -->
+    <section class="view" id="view-admin">
+      <div class="grid-2">
+        <div class="card">
+          <h3 id="adminControlTitle">Master Control & Global Launch</h3>
+          <p style="font-size:0.85rem;color:var(--muted)" id="adminControlDesc">
+            Manage moderation rules, add banned words, inspect store readiness, and export launch assets.
+          </p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="text" id="newBannedWordInput" placeholder="Add banned word..." style="flex:1;" />
+            <button class="btn-primary" id="addBannedWordBtn">+ Ban Word</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="exportPackageBtn" class="btn-purple">⬇️ Download Launch Pack (.txt)</button>
+            <button id="resetDemoBtn">🔄 Reset Demo</button>
+          </div>
+          <pre id="storeReadinessBox"></pre>
+        </div>
+
+        <div class="card">
+          <h3 id="adCopyTitle">Global Ad & Store Copy (Current Language)</h3>
+          <pre id="adCopyBox"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Create Post / Story Modal -->
+  <div class="modal-backdrop" id="createModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 id="modalTitle">Create Post or Story</h3>
+        <button id="closeModalBtn">✕</button>
+      </div>
+      <select id="mediaTypeSelect">
+        <option value="clean_photo">🖼️ Clean Photo / Feed Post</option>
+        <option value="story">⭕ 24h Story</option>
+        <option value="explicit_test">🚫 Explicit / Nude Image (SafGuard Test)</option>
+      </select>
+      <input type="text" id="postCaptionInput" placeholder="Caption..." />
+      <button class="btn-primary" id="publishBtn">Publish</button>
+    </div>
+  </div>
+
+  <script>
+    const I18N = {
+      en: {
+        dir: "ltr",
+        tabs: { chats: "💬 Chats & Channels", feed: "🖼️ Visual Feed", profile: "👤 Profile & Clean Score", admin: "🎛️ Master Admin" },
+        createBtn: "+ Post / Storis",
+        searchPh: "Search chats...",
+        msgPh: "Write a clean message...",
+        sendBtn: "Send",
+        testFilter: "⚠️ Test Filter",
+        voiceBtn: "🎤 Voice",
+        circleBtn: "⭕ Video",
+        cleanScoreLbl: "Clean Score",
+        strikesLbl: "Strikes",
+        blockedLbl: "Blocked",
+        langLabelProfile: "Language & Script",
+        rulesTitle: "Strict Content Rules",
+        rulesDesc: "Profanity, insults, and explicit/nude images are strictly prohibited across chats, stories, and feed posts.",
+        adminControlTitle: "Master Control & Global Launch",
+        adminControlDesc: "Add banned words, review App Store & Google Play readiness, and download your launch pack.",
+        banWordPh: "Add banned word...",
+        addBanBtn: "+ Ban Word",
+        exportBtn: "⬇️ Download Launch Pack (.txt)",
+        adCopyTitle: "Store Listing & Global Ad Copy",
+        profanityBlocked: "SafGuard AI blocked profanity/insult! Strike added.",
+        explicitBlocked: "SafGuard AI blocked explicit/nude image upload! Strict ban enforced.",
+        sampleProfanity: "stupid idiot swearword",
+        discussBtn: "💬 Discuss in Chat",
+        likeBtn: "❤️ Like",
+        storeText: "App Store & Google Play Checklist:\n[✓] 7 Languages + Uzbek Latin/Cyrillic\n[✓] Profanity & Explicit Image Blocker Active\n[✓] Privacy Policy & Account Deletion Ready\n[!] Sign & upload .aab / .ipa via your developer accounts",
+        adText: "Store Name: PulseGram: Chat, Feed & Safe\nShort Desc: Fast chat, stories, feed & strict ban on profanity and explicit images.\nAd Hook: Fast messaging & visual feed — clean space with zero profanity or explicit images."
+      },
+      uz: {
+        dir: "ltr",
+        tabs: { chats: "💬 Çatlar va Kanallar", feed: "🖼️ Vizual Lenta", profile: "👤 Profil va Toza Reyting", admin: "🎛️ Master Admin" },
+        createBtn: "+ Post / Storis",
+        searchPh: "Çatlarni izlaş...",
+        msgPh: "Odobli xabar yozing...",
+        sendBtn: "Yuboriş",
+        testFilter: "⚠️ Filtrni sinash",
+        voiceBtn: "🎤 Ovoz",
+        circleBtn: "⭕ Video",
+  cleanScoreLbl: "Тоза Рейтинг",
+        strikesLbl: "Огоҳлантириш",
+        blockedLbl: "Блокланган",
+        langLabelProfile: "Тил ва Ёзув",
+        rulesTitle: "Қатъий Одоб ва Тақиқ Қоидалари",
+        rulesDesc: "Сўкиниш, ҳақорат ва очиқ-сочиқ/беҳаё расмлар барча чатлар, сторислар ва лентада қатъиян тақиқланади.",
+        adminControlTitle: "Master Назорат ва Глобал Ишга Тушириш",
+        adminControlDesc: "Тақиқланган сўзлар қўшинг, App Store ва Google Play тайёргарлигини кўринг ва пакетни юклаб олинг.",
+        banWordPh: "Тақиқланган сўз қўшинг...",
+        addBanBtn: "+ Сўз Қўшиш",
+        exportBtn: "⬇️ Реклама ва Дўкон Пакетини Юклаш (.txt)",
+        adCopyTitle: "App Store / Google Play ва Реклама Матни",
+        profanityBlocked: "SafGuard AI сўкиниш/ҳақоратни блоклади! Огоҳлантириш берилди.",
+        explicitBlocked: "SafGuard AI очиқ-сочиқ/беҳаё расмни блоклади! Қатъий тақиқ қўлланди.",
+        sampleProfanity: "аҳмоқ сўкиш ҳақорат",
+        discussBtn: "💬 Чатда муҳокама",
+        likeBtn: "❤️ Лайк",
+        storeText: "App Store ва Google Play Тайёргарлиги:\n[✓] 7 тил + Ўзбек Янги Лотин ва Кирилл\n[✓] Сўкиниш ва беҳаё расм фильтри фаол\n[✓] Махфийлик сиёсати тайёр\n[!] Ўз аккаунтингиз орқали .aab ва .ipa юкланг",
+        adText: "Дўкон номи: PulseGram: Чат, Лента ва Хавфсизлик\nҚисқа тавсиф: Тезкор чат, сторис, лента ҳамда сўкиниш ва беҳаё расмга қатъий тақиқ.\nРеклама шиори: Тезкор мулоқот ва визуал лента — сўкиниш ва беҳаё расмларсиз тоза муҳит."
+      },
+      ru: {
+        dir: "ltr",
+        tabs: { chats: "💬 Чаты и Каналы", feed: "🖼️ Лента", profile: "👤 Профиль и Рейтинг", admin: "🎛️ Master Admin" },
+        createBtn: "+ Пост / Сторис",
+        searchPh: "Поиск...",
+        msgPh: "Напишите вежливое сообщение...",
+        sendBtn: "Отправить",
+        testFilter: "⚠️ Тест фильтра",
+        voiceBtn: "🎤 Голос",
+        circleBtn: "⭕ Видео",
+        cleanScoreLbl: "Рейтинг чистоты",
+        strikesLbl: "Предупреждения",
+        blockedLbl: "Заблокировано",
+        langLabelProfile: "Язык и раскладка",
+        rulesTitle: "Строгие правила контента",
+        rulesDesc: "Мат, оскорбления и откровенный/непристойный контент строго запрещены во всех чатах, сторис и ленте.",
+        adminControlTitle: "Master Control и запуск",
+        adminControlDesc: "Добавляйте запрещённые слова, проверяйте готовность к сторам и скачивайте промо-пакет.",
+        banWordPh: "Добавить слово...",
+        addBanBtn: "+ Запретить",
+        exportBtn: "⬇️ Скачать пакет запуска (.txt)",
+        adCopyTitle: "Текст для сторов и рекламы",
+        profanityBlocked: "SafGuard AI заблокировал мат/оскорбление! Выдано предупреждение.",
+        explicitBlocked: "SafGuard AI заблокировал откровенное изображение! Строгий запрет.",
+        sampleProfanity: "идиот мат оскорбление",
+        discussBtn: "💬 Обсудить в чате",
+        likeBtn: "❤️ Нравится",
+        storeText: "App Store & Google Play:\n[✓] 7 языков + Узбекская латиница и кириллица\n[✓] Фильтр мата и откровенных фото активен\n[!] Загрузка .aab/.ipa через ваши аккаунты разработчика",
+        adText: "Название: PulseGram: Chat, Feed & Safe\nСлоган: Быстрый чат и визуальная лента — без мата и откровенных фото."
+      },
+      ar: {
+        dir: "rtl",
+        tabs: { chats: "💬 الدردشات والقنوات", feed: "🖼️ الخلاصة المرئية", profile: "👤 الملف والنقاء", admin: "🎛️ تحكم المشرف" },
+        createBtn: "+ منشور / قصة",
+        searchPh: "بحث...",
+        msgPh: "اكتب رسالة لائقة...",
+        sendBtn: "إرسال",
+        testFilter: "⚠️ اختبار الفلتر",
+        voiceBtn: "🎤 صوت",
+        circleBtn: "⭕ فيديو",
+        cleanScoreLbl: "نسبة النقاء",
+        strikesLbl: "الإنذارات",
+        blockedLbl: "محظور",
+        langLabelProfile: "اللغة",
+        rulesTitle: "قواعد المحتوى الصارمة",
+        rulesDesc: "يُمنع منعاً باتاً الشتم والإساءة والصور المكشوفة أو الفاضحة في الدردشات والقصص والمنشورات.",
+        adminControlTitle: "التحكم الرئيسي والإطلاق العالمي",
+        adminControlDesc: "أضف الكلمات المحظورة وراجع جاهزية المتاجر وحمّل حزمة الإطلاق.",
+        banWordPh: "إضافة كلمة محظورة...",
+        addBanBtn: "+ حظر كلمة",
+        exportBtn: "⬇️ تحميل حزمة الإطلاق (.txt)",
+        adCopyTitle: "نصوص المتاجر والإعلانات",
+        profanityBlocked: "حظر SafGuard AI الشتم/الإساءة! تم تسجيل إنذار.",
+        explicitBlocked: "حظر SafGuard AI الصورة غير اللائقة! تطبيق الحظر الصارم.",
+        sampleProfanity: "شتم إهانة غبي",
+        discussBtn: "💬 مناقشة في الدردشة",
+        likeBtn: "❤️ إعجاب",
+        storeText: "المتاجر والإطلاق:\n[✓] 7 لغات + الأوزبكية اللاتينية والسيريلية\n[✓] حظر الشتم والصور غير اللائقة نشط",
+        adText: "PulseGram: دردشة سريعة وخلاصة مرئية بيئة نظيفة بلا شتائم أو صور فاضحة."
+      },
+      de: {
+        dir: "ltr",
+        tabs: { chats: "💬 Chats & Kanäle", feed: "🖼️ Visueller Feed", profile: "👤 Profil & Score", admin: "🎛️ Master Admin" },
+        createBtn: "+ Post / Story",
+        searchPh: "Suchen...",
+        msgPh: "Saubere Nachricht schreiben...",
+        sendBtn: "Senden",
+        testFilter: "⚠️ Filter testen",
+        voiceBtn: "🎤 Sprache",
+        circleBtn: "⭕ Video",
+        cleanScoreLbl: "Sauberkeits-Score",
+        strikesLbl: "Verwarnungen",
+        blockedLbl: "Blockiert",
+        langLabelProfile: "Sprache",
+        rulesTitle: "Strenge Inhaltsregeln",
+        rulesDesc: "Schimpfwörter, Beleidigungen und explizite/anstößige Bilder sind strikt verboten.",
+        adminControlTitle: "Master Control & Globaler Start",
+        adminControlDesc: "Sperrwörter hinzufügen, Store-Status prüfen und Startpaket herunterladen.",
+        banWordPh: "Sperrwort hinzufügen...",
+        addBanBtn: "+ Sperren",
+        exportBtn: "⬇️ Startpaket laden (.txt)",
+        adCopyTitle: "Store- & Werbetexte",
+        profanityBlocked: "SafGuard AI hat Beleidigung/Schimpfwort blockiert!",
+        explicitBlocked: "SafGuard AI hat anstößiges Bild blockiert!",
+        sampleProfanity: "idiot schimpfwort beleidigung",
+        discussBtn: "💬 Im Chat diskutieren",
+        likeBtn: "❤️ Gefällt mir",
+        storeText: "App Store & Google Play:\n[✓] 7 Sprachen + Usbekisch (ō, ḡ, ş, ç, ñ) & Kyrillisch\n[✓] Striktes Filter-System aktiv",
+        adText: "PulseGram: Schneller Chat & visueller Feed — sauber und ohne anstößige Inhalte."
+      },
+      zh: {
+        dir: "ltr",
+        tabs: { chats: "💬 聊天与频道", feed: "🖼️ 视觉动态", profile: "👤 个人与纯净度", admin: "🎛️ 总控后台" },
+        createBtn: "+ 发布 / 动态",
+        searchPh: "搜索聊天...",
+        msgPh: "发送文明消息...",
+        sendBtn: "发送",
+        testFilter: "⚠️ 测试过滤",
+        voiceBtn: "🎤 语音",
+        circleBtn: "⭕ 视频",
+        cleanScoreLbl: "纯净度",
+        strikesLbl: "警告",
+        blockedLbl: "已拦截",
+        langLabelProfile: "语言与文字",
+        rulesTitle: "严格内容规范",
+        rulesDesc: "所有聊天、快拍和动态中严禁粗口、侮辱及色情/暴露图片。",
+        adminControlTitle: "总控管理与全球上线",
+        adminControlDesc: "添加违禁词、查看应用商店准备状态并下载推广包。",
+        banWordPh: "添加违禁词...",
+        addBanBtn: "+ 添加拦截",
+        exportBtn: "⬇️ 下载上线包 (.txt)",
+        adCopyTitle: "商店与广告文案",
+        profanityBlocked: "SafGuard AI 已拦截不当言论并记录警告！",
+        explicitBlocked: "SafGuard AI 已拦截违规图片上传！",
+        sampleProfanity: "笨蛋 粗口 侮辱",
+        discussBtn: "💬 聊天讨论",
+        likeBtn: "❤️ 点赞",
+        storeText: "应用商店清单：\n[✓] 7种语言 + 乌兹别克新拉丁与西里尔文\n[✓] 违规文字与图片拦截已启用",
+        adText: "PulseGram：极速聊天与视觉动态，拒绝粗口与不良图片。"
+      },
+      hi: {
+        dir: "ltr",
+        tabs: { chats: "💬 चैट और चैनल", feed: "🖼️ विज़ुअल फ़ीड", profile: "👤 प्रोफ़ाइल और स्कोर", admin: "🎛️ मास्टर एडमिन" },
+        createBtn: "+ पोस्ट / स्टोरी",
+        searchPh: "खोजें...",
+        msgPh: "सभ्य संदेश लिखें...",
+        sendBtn: "भेजें",
+        testFilter: "⚠️ फ़िल्टर जांचें",
+        voiceBtn: "🎤 वॉइस",
+        circleBtn: "⭕ वीडियो",
+        cleanScoreLbl: "क्लीन स्कोर",
+        strikesLbl: "चेतावनी",
+        blockedLbl: "ब्लॉक",
+        langLabelProfile: "भाषा",
+        rulesTitle: "सख्त सामग्री नियम",
+        rulesDesc: "चैट, स्टोरी और फ़ीड में गाली, अपमान और अश्लील/नग्न चित्र सख्त वर्जित हैं।",
+        adminControlTitle: "मास्टर कंट्रोल और लॉन्च",
+        adminControlDesc: "प्रतिबंधित शब्द जोड़ें, स्टोर तैयारी देखें और लॉन्च पैक डाउनलोड करें।",
+        banWordPh: "प्रतिबंधित शब्द जोड़ें...",
+        addBanBtn: "+ जोड़ें",
+        exportBtn: "⬇️ लॉन्च पैक डाउनलोड करें (.txt)",
+        adCopyTitle: "स्टोर और विज्ञापन सामग्री",
+        profanityBlocked: "SafGuard AI ने आपत्तिजनक शब्द ब्लॉक किया!",
+        explicitBlocked: "SafGuard AI ने अश्लील चित्र ब्लॉक किया!",
+        sampleProfanity: "बेवकूफ गाली अपमान",
+        discussBtn: "💬 चैट में चर्चा करें",
+        likeBtn: "❤️ पसंद",
+        storeText: "App Store & Google Play:\n[✓] 7 भाषाएं + उज़्बेक लैटिन व सिरिलिक\n[✓] सख्त फ़िल्टर सक्रिय",
+        adText: "PulseGram: तेज़ चैट और विज़ुअल फ़ीड — साफ और सुरक्षित संवाद।"
+      }
+};
+
+    const state = {
+      lang: "uz",
+      folder: "all",
+      activeChatId: 1,
+      strikes: 0,
+      blockedCount: 0,
+      bannedWords: [
+        "ahmoq", "sōkiş", "haqorat", "аҳмоқ", "сўкиш", "ҳақорат",
+        "idiot", "stupid", "swearword", "profanity", "nude", "explicit",
+        "мат", "оскорбление", "شتم", "إهانة", "schimpfwort", "beleidigung",
+        "粗口", "侮辱", "गाली", "अपमान"
+      ],
+      stories: [
+        { id: 1, name: "PulseGram", avatar: "PG", text: "7 languages + Clean space!" },
+        { id: 2, name: "Design Hub", avatar: "DH", text: "New UI Feed v1.0" },
+        { id: 3, name: "SafGuard", avatar: "SG", text: "Zero profanity & zero explicit media" },
+        { id: 4, name: "Global Dev", avatar: "GD", text: "iOS & Android ready" }
+      ],
+      chats: [
+        {
+          id: 1,
+          title: "PulseGram Official",
+          type: "channel",
+          sub: "Official Channel • Safe & Fast",
+          messages: [
+            { side: "in", text: "Welcome to PulseGram! Fast messaging + visual feed with strict SafGuard AI.", time: "09:00" }
+          ]
+        },
+        {
+          id: 2,
+          title: "SafGuard AI Bot",
+          type: "bot",
+          sub: "Moderation Bot • Active",
+          messages: [
+            { side: "in", text: "Profanity and explicit/nude images are blocked automatically before posting.", time: "09:05" }
+          ]
+        },
+        {
+          id: 3,
+          title: "Product Team",
+          type: "private",
+          sub: "Online",
+          messages: [
+            { side: "in", text: "Let's test language switching and clean feed discussions!", time: "09:12" }
+          ]
+        }
+      ],
+      posts: [
+        {
+          id: 101,
+          author: "PulseGram Official",
+          caption: "Clean communication & visual stories in 7 languages.",
+          gradient: "linear-gradient(135deg, #0284c7, #7c3aed)",
+          badge: "PULSEGRAM",
+          likes: 24
+        },
+        {
+          id: 102,
+          author: "SafGuard AI",
+          caption: "Automatic protection against insults and explicit imagery.",
+          gradient: "linear-gradient(135deg, #059669, #0284c7)",
+          badge: "SAFE AI",
+          likes: 31
+        }
+      ]
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showAlert(msg) {
+      state.strikes += 1;
+      state.blockedCount += 1;
+      $("safguardAlertText").textContent = msg;
+      $("safguardAlert").classList.add("show");
+      const logLine = `[${new Date().toLocaleTimeString()}] BLOCKED: ${msg}`;
+      $("securityLogView").textContent =
+        $("securityLogView").textContent === "SafGuard AI initialized. Zero violations recorded yet."
+          ? logLine
+          : logLine + "\n" + $("securityLogView").textContent;
+      renderStats();
+    }
+
+    function containsBannedWord(text) {
+      const lower = (text || "").toLowerCase();
+      return state.bannedWords.some((w) => w && lower.includes(w.toLowerCase()));
+    }
+
+    function syncLanguageSelects() {
+      $("langSelect").value = state.lang;
+      $("langSelectProfile").innerHTML = $("langSelect").innerHTML;
+      $("langSelectProfile").value = state.lang;
+    }
+
+    function applyI18n() {
+      const t = I18N[state.lang] || I18N.en;
+      document.documentElement.dir = t.dir || "ltr";
+      $("tabChats").textContent = t.tabs.chats;
+      $("tabFeed").textContent = t.tabs.feed;
+      $("tabProfile").textContent = t.tabs.profile;
+      $("tabAdmin").textContent = t.tabs.admin;
+      $("openCreateBtn").textContent = t.createBtn;
+      $("searchChatsInput").placeholder = t.searchPh;
+      $("messageInput").placeholder = t.msgPh;
+      $("sendBtn").textContent = t.sendBtn;
+      $("testProfanityBtn").textContent = t.testFilter;
+      $("sendVoiceBtn").textContent = t.voiceBtn;
+      $("sendCircleBtn").textContent = t.circleBtn;
+      $("cleanScoreLbl").textContent = t.cleanScoreLbl;
+      $("strikesLbl").textContent = t.strikesLbl;
+      $("blockedLbl").textContent = t.blockedLbl;
+      $("langLabelProfile").textContent = t.langLabelProfile;
+      $("rulesTitle").textContent = t.rulesTitle;
+      $("rulesDesc").textContent = t.rulesDesc;
+      $("adminControlTitle").textContent = t.adminControlTitle;
+      $("adminControlDesc").textContent = t.adminControlDesc;
+      $("newBannedWordInput").placeholder = t.banWordPh;
+      $("addBannedWordBtn").textContent = t.addBanBtn;
+      $("exportPackageBtn").textContent = t.exportBtn;
+      $("adCopyTitle").textContent = t.adCopyTitle;
+      $("storeReadinessBox").textContent = t.storeText;
+      $("adCopyBox").textContent = t.adText;
+      syncLanguageSelects();
+      renderFolders();
+      renderChats();
+      renderActiveChat();
+      renderFeed();
+    }
+
+    function renderFolders() {
+      const labels = {
+        all: state.lang === "uz" ? "Barchasi" : state.lang === "uz_cyrl" ? "Барчаси" : "All",
+        private: state.lang === "uz" ? "Şaxsiy" : state.lang === "uz_cyrl" ? "Шахсий" : "Direct",
+        channel: state.lang === "uz" ? "Kanallar" : state.lang === "uz_cyrl" ? "Каналлар" : "Channels",
+        bot: state.lang === "uz" ? "Botlar" : state.lang === "uz_cyrl" ? "Ботлар" : "Bots"
+      };
+      $("folderPills").innerHTML = Object.keys(labels)
+        .map((key) => `<button class="pill ${state.folder === key ? "active" : ""}" data-folder="${key}">${labels[key]}</button>`)
+        .join("");
+
+      $("folderPills").querySelectorAll(".pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.folder = btn.dataset.folder;
+          renderFolders();
+          renderChats();
+        });
+      });
+    }
+
+    function renderStories() {
+      $("storiesRow").innerHTML = state.stories
+        .map(
+          (s) => `
+          <div class="story-item" data-story="${s.id}">
+            <div class="story-ring"><div class="story-avatar">${s.avatar}</div></div>
+            <span class="story-name">${s.name}</span>
+          </div>`
+        )
+        .join("");
+
+      $("storiesRow").querySelectorAll(".story-item").forEach((el) => {
+        el.addEventListener("click", () => {
+          const st = state.stories.find((x) => x.id === Number(el.dataset.story));
+          if (!st) return;
+          state.activeChatId = 1;
+          state.chats[0].messages.push({ side: "in", text: `Story (${st.name}): ${st.text}`, time: nowTime() });
+          switchTab("chats");
+          renderActiveChat();
+        });
+      });
+    }
+
+    function renderChats() {
+      const q = ($("searchChatsInput").value || "").toLowerCase();
+      const filtered = state.chats.filter((c) => {
+        const folderOk = state.folder === "all" || c.type === state.folder;
+        const searchOk = !q || c.title.toLowerCase().includes(q);
+        return folderOk && searchOk;
+      });
+
+      $("chatList").innerHTML = filtered
+        .map((c) => {
+          const last = c.messages[c.messages.length - 1];
+          return `
+            <div class="chat-row ${c.id === state.activeChatId ? "active" : ""}" data-chat="${c.id}">
+              <div class="avatar">${c.title.slice(0, 2).toUpperCase()}</div>
+              <div class="chat-meta">
+                <div class="chat-title-line"><span>${c.title}</span></div>
+                <div class="chat-preview">${last ? last.text : ""}</div>
+              </div>
+            </div>`;
+        })
+        .join("");
+
+      $("chatList").querySelectorAll(".chat-row").forEach((row) => {
+        row.addEventListener("click", () => {
+          state.activeChatId = Number(row.dataset.chat);
+          renderChats();
+          renderActiveChat();
+        });
+      });
+    }
+
+    function nowTime() {
+      return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function renderActiveChat() {
+      const chat = state.chats.find((c) => c.id === state.activeChatId) || state.chats[0];
+      if (!chat) return;
+      $("activeChatTitle").textContent = chat.title;
+      $("activeChatSub").textContent = chat.sub;
+      $("messagesArea").innerHTML = chat.messages
+        .map(
+          (m) => `
+          <div class="msg ${m.side}">
+            <div>${escapeHtml(m.text)}</div>
+            <span class="msg-time">${m.time}</span>
+          </div>`
+        )
+        .join("");
+      $("messagesArea").scrollTop = $("messagesArea").scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function pushMessageToActiveChat(text) {
+      const t = I18N[state.lang] || I18N.en;
+      if (containsBannedWord(text)) {
+        showAlert(t.profanityBlocked);
+        return;
+      }
+      const chat = state.chats.find((c) => c.id === state.activeChatId) || state.chats[0];
+      chat.messages.push({ side: "out", text, time: nowTime() });
+      renderActiveChat();
+      renderChats();
+    }
+
+    function renderFeed() {
+      const t = I18N[state.lang] || I18N.en;
+      $("feedGrid").innerHTML = state.posts
+        .map(
+          (p) => `
+          <article class="post-card">
+            <div class="post-top">
+              <strong>${escapeHtml(p.author)}</strong>
+              <span style="font-size:0.78rem;color:var(--muted);">#${p.id}</span>
+            </div>
+            <div class="post-media" style="background:${p.gradient};">${escapeHtml(p.badge)}</div>
+            <div class="post-body">
+              <p style="font-size:0.9rem;">${escapeHtml(p.caption)}</p>
+              <div class="post-actions">
+                <button class="like-btn" data-id="${p.id}">${t.likeBtn} (${p.likes})</button>
+                <button class="discuss-btn btn-primary" data-id="${p.id}">${t.discussBtn}</button>
+              </div>
+            </div>
+          </article>`
+        )
+        .join("");
+
+      $("feedGrid").querySelectorAll(".like-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const post = state.posts.find((x) => x.id === Number(btn.dataset.id));
+          if (post) {
+            post.likes += 1;
+            renderFeed();
+          }
+        });
+      });
+
+      $("feedGrid").querySelectorAll(".discuss-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const post = state.posts.find((x) => x.id === Number(btn.dataset.id));
+          if (!post) return;
+          state.activeChatId = 1;
+          state.chats[0].messages.push({ side: "in", text: `Post discussion: "${post.caption}"`, time: nowTime() });
+          switchTab("chats");
+          renderActiveChat();
+        });
+      });
+    }
+
+    function renderStats() {
+      const score = Math.max(0, 100 - state.strikes * 10);
+      $("cleanScoreVal").textContent = `${score}%`;
+      $("strikesVal").textContent = String(state.strikes);
+      $("blockedCountVal").textContent = String(state.blockedCount);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${tabName}`));
+    }
+
+    // Event Listeners
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    $("langSelect").addEventListener("change", (e) => {
+      state.lang = e.target.value;
+      applyI18n();
+    });
+
+    $("langSelectProfile").addEventListener("change", (e) => {
+      state.lang = e.target.value;
+      applyI18n();
+    });
+
+    $("searchChatsInput").addEventListener("input", renderChats);
+
+    $("messageForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = $("messageInput").value.trim();
+      if (!val) return;
+      pushMessageToActiveChat(val);
+      $("messageInput").value = "";
+    });
+
+    $("testProfanityBtn").addEventListener("click", () => {
+      const t = I18N[state.lang] || I18N.en;
+      pushMessageToActiveChat(t.sampleProfanity);
+    });
+
+    $("sendVoiceBtn").addEventListener("click", () => pushMessageToActiveChat("🎤 [Voice message — 0:06]"));
+    $("sendCircleBtn").addEventListener("click", () => pushMessageToActiveChat("⭕ [Video message — 0:08]"));
+
+    $("closeAlertBtn").addEventListener("click", () => $("safguardAlert").classList.remove("show"));
+
+    $("openCreateBtn").addEventListener("click", () => $("createModal").classList.add("open"));
+    $("closeModalBtn").addEventListener("click", () => $("createModal").classList.remove("open"));
+
+    $("publishBtn").addEventListener("click", () => {
+      const t = I18N[state.lang] || I18N.en;
+      const type = $("mediaTypeSelect").value;
+      const cap = $("postCaptionInput").value.trim() || "New PulseGram item";
+
+      if (type === "explicit_test") {
+        $("createModal").classList.remove("open");
+        showAlert(t.explicitBlocked);
+        return;
+      }
+
+      if (containsBannedWord(cap)) {
+        $("createModal").classList.remove("open");
+        showAlert(t.profanityBlocked);
+        return;
+}
+
+      if (type === "story") {
+        state.stories.unshift({ id: Date.now(), name: "You", avatar: "ME", text: cap });
+        renderStories();
+        switchTab("chats");
+      } else {
+        state.posts.unshift({
+          id: Date.now(),
+          author: "You",
+          caption: cap,
+          gradient: "linear-gradient(135deg, #2563eb, #ec4899)",
+          badge: "NEW POST",
+          likes: 1
+        });
+        renderFeed();
+        switchTab("feed");
+      }
+
+      $("postCaptionInput").value = "";
+      $("createModal").classList.remove("open");
+    });
+
+    $("addBannedWordBtn").addEventListener("click", () => {
+      const w = $("newBannedWordInput").value.trim();
+      if (!w) return;
+      state.bannedWords.push(w);
+      $("newBannedWordInput").value = "";
+      $("storeReadinessBox").textContent += `\n[+] Added banned word: ${w}`;
+    });
+
+    $("exportPackageBtn").addEventListener("click", () => {
+      const t = I18N[state.lang] || I18N.en;
+      const content = `${t.storeText}\n\n${t.adText}`;
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "PulseGram_Launch_Pack.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    $("resetDemoBtn").addEventListener("click", () => {
+      state.strikes = 0;
+      state.blockedCount = 0;
+      $("securityLogView").textContent = "SafGuard AI initialized. Zero violations recorded yet.";
+      $("safguardAlert").classList.remove("show");
+      renderStats();
+      applyI18n();
+    });
+
+    // Init
+    renderStories();
+    renderStats();
+    applyI18n();
+  </script>
+</body>
+</html>
+    
